@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Registro — Simulación Académica</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0ede8;
+            --surface: #faf9f7;
+            --border: #d8d4cd;
+            --text-primary: #2c2925;
+            --text-muted: #a09a93;
+            --accent: #2c2925;
+            --bad-contrast: #b8b4ae;
+            --dashboard-bg: #1a1815;
+            --stat-1: #e85d3a;
+            --stat-2: #e8a43a;
+            --stat-3: #3a8fe8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        header {
+            background: var(--dashboard-bg);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 58px;
+            border-bottom: 1px solid #333;
+        }
+
+        header .logo {
+            font-family: 'DM Serif Display', serif;
+            color: #fff;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        header .badge {
+            font-size: 10px;
+            background: #e85d3a22;
+            color: #e85d3a;
+            border: 1px solid #e85d3a44;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        /* FORM AREA */
+        .form-container {
+            max-width: 780px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .form-header {
+            margin-bottom: 32px;
+        }
+
+        .form-header h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 36px 40px;
+            position: relative;
+        }
+
+        /* BAD DESIGN */
+        .step-indicator {
+            font-size: 9px;
+            color: var(--bad-contrast);
+            text-align: right;
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-section-title {
+            font-size: 10px;
+            color: var(--bad-contrast);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            margin-left: 3px;
+        }
+
+        .row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+
+        .row.weird {
+            margin-left: -8px;
+        }
+
+        .row.push {
+            margin-top: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .field.full {
+            flex: 1;
+        }
+
+        .field.half {
+            flex: 0.5;
+        }
+
+        .field.third {
+            flex: 0.33;
+        }
+
+        .field.tiny {
+            flex: 0.2;
+        }
+
+        label {
+            font-size: 10px;
+            color: var(--bad-contrast);
+            margin-bottom: 3px;
+            font-weight: 400;
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            padding: 5px 7px;
+            border: 1px solid #d8d4cd;
+            border-radius: 4px;
+            background: #f8f7f5;
+            color: #9a9590;
+            outline: none;
+            height: 28px;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #c8c4be;
+            font-size: 10px;
+        }
+
+        input.no-focus:focus {
+            border-color: #d8d4cd;
+            box-shadow: none;
+        }
+
+        textarea {
+            height: 52px;
+            resize: none;
+            font-size: 11px;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        /* No-click wrapper */
+        .no-click-wrapper {
+            position: relative;
+        }
+
+        .no-click-wrapper .click-shield {
+            position: absolute;
+            top: 18px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2;
+            cursor: not-allowed;
+        }
+
+        .no-click-wrapper input:focus {
+            position: relative;
+            z-index: 3;
+        }
+
+        /* Checkboxes */
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-top: 4px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9px;
+            color: var(--bad-contrast);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 10px;
+            height: 10px;
+            min-width: 10px;
+            padding: 0;
+        }
+
+        /* Button cluster */
+        .btn-cluster {
+            display: flex;
+            gap: 4px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+
+        .btn-option {
+            font-size: 9px;
+            padding: 4px 7px;
+            border: 1px solid #d0cdc8;
+            border-radius: 3px;
+            background: #f5f3f0;
+            color: #b0ada8;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.15s;
+            line-height: 1;
+        }
+
+        .btn-option:hover {
+            background: #edeae6;
+        }
+
+        .btn-option.active {
+            background: #2c2925;
+            color: #fff;
+            border-color: #2c2925;
+        }
+
+        .tiny-select {
+            font-size: 9px;
+            padding: 4px 3px;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #ede9e4;
+            margin: 20px -8px 20px 4px;
+        }
+
+        /* Errors */
+        .error-msg {
+            font-size: 9px;
+            color: #e85d3a;
+            margin-top: 2px;
+            display: none;
+        }
+
+        .field-error .error-msg {
+            display: block;
+        }
+
+        .global-error {
+            background: #fff3f0;
+            border: 1px solid #f5c4bb;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 11px;
+            color: #c04020;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .global-error.visible {
+            display: block;
+        }
+
+        /* Submit */
+        .submit-area {
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .submit-hint {
+            font-size: 9px;
+            color: var(--bad-contrast);
+            max-width: 180px;
+            line-height: 1.5;
+        }
+
+        .btn-submit {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            padding: 8px 18px;
+            background: #ccc9c3;
+            color: #f0ede8;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+            order: -1;
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover {
+            background: #b8b4ae;
+        }
+
+        /* ── PEDAGOGY TOGGLE ── */
+        .pedagogy-toggle {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 50;
+            background: var(--dashboard-bg);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            user-select: none;
+        }
+
+        .pedagogy-toggle:hover {
+            border-color: #e8d88a55;
+        }
+
+        .tog-label {
+            font-size: 10px;
+            color: #888;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .toggle-switch {
+            width: 28px;
+            height: 15px;
+            background: #333;
+            border-radius: 10px;
+            position: relative;
+            transition: background 0.25s;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 11px;
+            height: 11px;
+            background: #666;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: left 0.25s, background 0.25s;
+        }
+
+        /* ON state applied via JS class on the toggle element itself */
+        .pedagogy-toggle.on .toggle-switch {
+            background: #e8d88a33;
+        }
+
+        .pedagogy-toggle.on .toggle-switch::after {
+            left: 15px;
+            background: #e8d88a;
+        }
+
+        .pedagogy-toggle.on .tog-label {
+            color: #e8d88a;
+        }
+
+        /* Bad practice markers (active when body has pedagogy-mode) */
+        .bad-practice {
+            position: relative;
+        }
+
+        .bad-label {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 0;
+            background: #1a1815;
+            color: #e8d88a;
+            font-size: 9px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            white-space: nowrap;
+            z-index: 200;
+            border: 1px solid #3a3730;
+            letter-spacing: 0.3px;
+            pointer-events: none;
+            line-height: 1.5;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        body.pedagogy-mode .bad-practice {
+            outline: 1px dashed #e8d88a55;
+            outline-offset: 3px;
+            border-radius: 3px;
+        }
+
+        body.pedagogy-mode .bad-practice:hover .bad-label {
+            display: block;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 9, 8, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 44px 48px;
+            max-width: 460px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid var(--border);
+            animation: modalIn 0.32s ease;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: scale(0.93) translateY(14px);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-check {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: #eaf7ef;
+            border: 2px solid #6fcf97;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 30px;
+            color: #27ae60;
+        }
+
+        .modal h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .modal-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .modal-name-tag {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .modal-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .ms-card {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 14px 8px;
+            border: 1px solid var(--border);
+        }
+
+        .ms-card .msv {
+            font-family: 'DM Serif Display', serif;
+            font-size: 26px;
+            margin-bottom: 3px;
+        }
+
+        .ms-card .msl {
+            font-size: 9px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ms-card:nth-child(1) .msv {
+            color: var(--stat-3);
+        }
+
+        .ms-card:nth-child(2) .msv {
+            color: var(--stat-1);
+        }
+
+        .ms-card:nth-child(3) .msv {
+            color: #27ae60;
+        }
+
+        .email-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            min-height: 18px;
+        }
+
+        .edot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #e8a43a;
+            flex-shrink: 0;
+            animation: blink 1s infinite;
+        }
+
+        .email-status.sent .edot {
+            background: #27ae60;
+            animation: none;
+        }
+
+        .email-status.fail .edot {
+            background: var(--stat-1);
+            animation: none;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.25
+            }
+        }
+
+        .btn-reset {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            padding: 12px 36px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-reset:hover {
+            opacity: 0.82;
+        }
+
+        /* NOTA EDUCATIVA */
+        .edu-note {
+            margin: 32px 0 48px;
+            background: var(--dashboard-bg);
+            border-radius: 12px;
+            padding: 24px 28px;
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .edu-note .icon {
+            font-size: 22px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .edu-note h3 {
+            font-family: 'DM Serif Display', serif;
+            color: #fff;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .edu-note p {
+            font-size: 12px;
+            color: #888;
+            line-height: 1.7;
+        }
+
+        .edu-note p strong {
+            color: #aaa;
+        }
+
+        /* LIVE WIDGETS */
+        .live-timer,
+        .live-errors {
+            position: fixed;
+            bottom: 20px;
+            background: var(--dashboard-bg);
+            color: #888;
+            font-size: 10px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid #2a2826;
+            z-index: 50;
+            letter-spacing: 0.5px;
+        }
+
+        .live-timer {
+            right: 20px;
+        }
+
+        .live-errors {
+            left: 20px;
+        }
+
+        .live-timer span {
+            color: #e8a43a;
+            font-weight: 500;
+        }
+
+        .live-errors span {
+            color: var(--stat-1);
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">FormPortal <span style="opacity:0.4;font-size:12px;font-family:'DM Sans',sans-serif;">—
+                v2.1</span></div>
+        <div class="badge">Simulación académica</div>
+    </header>
+
+    <!-- PEDAGOGY TOGGLE -->
+    <div class="pedagogy-toggle" id="pedagogyToggle" onclick="togglePedagogy()">
+        <div class="toggle-switch" id="toggleSwitch"></div>
+        <div class="tog-label" id="toggleLabel">Mostrar malas prácticas</div>
+    </div>
+
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Registro de usuario</h1>
+            <p>Complete el formulario para continuar. Los campos con información correcta son requeridos para avanzar.
+            </p>
+        </div>
+
+        <div class="form-card" id="formCard">
+            <div class="step-indicator">paso 1 de 1 — completar todos los datos</div>
+            <div class="global-error" id="globalError">Error en el formulario. Revise los datos ingresados.</div>
+
+            <div class="form-section-title">datos personales</div>
+
+            <!-- Tab order roto: apellido=2, nombre=1 -->
+            <div class="row">
+                <div class="field half bad-practice">
+                    <div class="bad-label">⚠ Tab order incorrecto: el foco llega aquí ANTES que al nombre (tabindex=2 vs
+                        1) — el orden visual y el de tabulación no coinciden</div>
+                    <label>Apellido / Last name</label>
+                    <input type="text" tabindex="2" autocomplete="off" placeholder="Ingresar..." id="apellido"
+                        class="no-focus">
+                    <div class="error-msg">Campo requerido</div>
+                </div>
+                <div class="field half bad-practice">
+                    <div class="bad-label">⚠ Etiqueta ambigua: ¿nombre completo, primer nombre, o nombres de pila? El
+                        usuario no lo sabe</div>
+                    <label>Nombre (s)</label>
+                    <input type="text" tabindex="1" autocomplete="off" placeholder="Nombre..." id="nombre"
+                        class="no-focus">
+                    <div class="error-msg">Campo requerido</div>
+                </div>
+            </div>
+
+            <!-- Fecha: 3 selects tiny con tabindex confuso -->
+            <div class="row weird">
+                <div class="field bad-practice" style="flex:0 0 58px">
+                    <div class="bad-label">⚠ Tres dropdowns separados para fecha: alta fricción motora. Un date input
+                        nativo sería 10× más accesible</div>
+                    <label>Día</label>
+                    <select tabindex="3" id="dia" class="tiny-select" autocomplete="off" style="width:58px">
+                        <option value="">--</option>
+                        <script>for (let d = 1; d <= 31; d++) document.write(`<option>${d}</option>`)</script>
+                    </select>
+                    <div class="error-msg">Req.</div>
+                </div>
+                <div class="field bad-practice" style="flex:0 0 64px">
+                    <div class="bad-label">⚠ tabindex=5 pero visualmente va ANTES que Año (tabindex=4): el orden de
+                        tabulación es opuesto al visual</div>
+                    <label>Mes</label>
+                    <select tabindex="5" id="mes" class="tiny-select" autocomplete="off" style="width:64px">
+                        <option value="">--</option>
+                        <option>Ene</option>
+                        <option>Feb</option>
+                        <option>Mar</option>
+                        <option>Abr</option>
+                        <option>May</option>
+                        <option>Jun</option>
+                        <option>Jul</option>
+                        <option>Ago</option>
+                        <option>Sep</option>
+                        <option>Oct</option>
+                        <option>Nov</option>
+                        <option>Dic</option>
+                    </select>
+                    <div class="error-msg">Req.</div>
+                </div>
+                <div class="field bad-practice" style="flex:0 0 70px">
+                    <div class="bad-label">⚠ tabindex=4 hace que el foco salte al Año antes del Mes — desorientador y
+                        frustrante</div>
+                    <label>Año</label>
+                    <select tabindex="4" id="anio" class="tiny-select" autocomplete="off" style="width:70px">
+                        <option value="">----</option>
+                        <script>for (let y = 2010; y >= 1940; y--) document.write(`<option>${y}</option>`)</script>
+                    </select>
+                    <div class="error-msg">Req.</div>
+                </div>
+                <div class="field full bad-practice">
+                    <div class="bad-label">⚠ Botones separados por 4px: muy fácil activar el incorrecto con una sola
+                        mano o con temblor</div>
+                    <label>Género</label>
+                    <div class="btn-cluster">
+                        <button type="button" class="btn-option" onclick="selectGender(this,'M')"
+                            tabindex="6">M</button>
+                        <button type="button" class="btn-option" onclick="selectGender(this,'F')"
+                            tabindex="7">F</button>
+                        <button type="button" class="btn-option" onclick="selectGender(this,'NB')"
+                            tabindex="8">NB</button>
+                        <button type="button" class="btn-option" onclick="selectGender(this,'NS')"
+                            tabindex="9">NS/NC</button>
+                    </div>
+                    <input type="hidden" id="genero">
+                    <div class="error-msg">Seleccione una opción</div>
+                </div>
+            </div>
+
+            <hr class="divider">
+            <div class="form-section-title">contacto y acceso</div>
+
+            <!-- Email: bloqueado al click -->
+            <div class="row">
+                <div class="field full no-click-wrapper bad-practice">
+                    <div class="bad-label">⚠ Click bloqueado: solo se puede activar con TAB — el usuario con mouse queda
+                        atrapado sin feedback explicativo</div>
+                    <label>E-mail / correo electrónico</label>
+                    <input type="email" tabindex="10" autocomplete="off" placeholder="usuario@dominio.com" id="email"
+                        class="no-focus">
+                    <div class="click-shield"></div>
+                    <div class="error-msg">Ingrese un email válido</div>
+                </div>
+            </div>
+
+            <!-- Confirmar email sin paste -->
+            <div class="row">
+                <div class="field full bad-practice">
+                    <div class="bad-label">⚠ Pegar deshabilitado (onpaste bloqueado): el usuario debe redigitar todo el
+                        email — imposible con una mano si es largo</div>
+                    <label>Confirmar e-mail (reingrese manualmente)</label>
+                    <input type="email" tabindex="11" autocomplete="off" placeholder="Repita su correo..." id="email2"
+                        class="no-focus" onpaste="return false;">
+                    <div class="error-msg">Los emails no coinciden</div>
+                </div>
+            </div>
+
+            <!-- Contraseñas -->
+            <div class="row">
+                <div class="field half">
+                    <label>Contraseña</label>
+                    <input type="password" tabindex="12" autocomplete="new-password" placeholder="Min. 8 caracteres"
+                        id="pass" class="no-focus">
+                    <div class="error-msg">Mínimo 8 caracteres</div>
+                </div>
+                <div class="field half bad-practice">
+                    <div class="bad-label">⚠ Paste bloqueado + campo se borra al error: hay que redigitar todo
+                        manualmente cada vez que falla el envío</div>
+                    <label>Repetir contraseña</label>
+                    <input type="password" tabindex="13" autocomplete="off" placeholder="Repetir..." id="pass2"
+                        class="no-focus" onpaste="return false;">
+                    <div class="error-msg">Las contraseñas no coinciden</div>
+                </div>
+            </div>
+
+            <hr class="divider">
+            <div class="form-section-title">preferencias y aceptación</div>
+
+            <div class="row">
+                <div class="field full bad-practice">
+                    <div class="bad-label">⚠ Checkboxes de 10×10px: WCAG 2.5.5 recomienda mínimo 44×44px de área táctil
+                        — estos son imposibles con precisión reducida</div>
+                    <label>Notificaciones</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" tabindex="14" id="chk1">
+                            <label for="chk1">Recibir actualizaciones por correo electrónico</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" tabindex="15" id="chk2">
+                            <label for="chk2">Boletín informativo mensual</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" tabindex="17" id="chk3"><!-- salta tabindex 16 -->
+                            <label for="chk3">Alertas de seguridad (recomendado)</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="field full bad-practice">
+                    <div class="bad-label">⚠ tabindex=16 interrumpe el grupo de checkboxes: el foco salta al país en
+                        medio de la lista de opciones</div>
+                    <label>País de residencia</label>
+                    <select tabindex="16" id="pais" autocomplete="off">
+                        <option value="">Seleccione...</option>
+                        <option>Argentina</option>
+                        <option>Bolivia</option>
+                        <option>Brasil</option>
+                        <option>Chile</option>
+                        <option>Colombia</option>
+                        <option>Costa Rica</option>
+                        <option>Cuba</option>
+                        <option>Ecuador</option>
+                        <option>El Salvador</option>
+                        <option>España</option>
+                        <option>Guatemala</option>
+                        <option>Honduras</option>
+                        <option>México</option>
+                        <option>Nicaragua</option>
+                        <option>Panamá</option>
+                        <option>Paraguay</option>
+                        <option>Perú</option>
+                        <option>Puerto Rico</option>
+                        <option>Rep. Dominicana</option>
+                        <option>Uruguay</option>
+                        <option>Venezuela</option>
+                        <option>Otro</option>
+                    </select>
+                    <div class="error-msg">Seleccione su país</div>
+                </div>
+            </div>
+
+            <div class="row push">
+                <div class="field bad-practice" style="flex:0 0 62px">
+                    <div class="bad-label">⚠ Campo de 62px de ancho: objetivo táctil mínimo recomendado es 44px de ALTO,
+                        no de ancho — imposible de apuntar</div>
+                    <label>CP</label>
+                    <input type="text" tabindex="18" id="cp" autocomplete="off" placeholder="####" maxlength="5"
+                        class="no-focus" style="width:62px">
+                    <div class="error-msg">Req.</div>
+                </div>
+                <div class="field third bad-practice">
+                    <div class="bad-label">⚠ Captcha críptico sin instrucción clara + se borra al error: máxima
+                        frustración para usuarios con limitación motora que deben reingresar</div>
+                    <label>Código de verificación</label>
+                    <input type="text" tabindex="19" id="captcha" autocomplete="off" placeholder="abc123"
+                        class="no-focus">
+                    <div class="error-msg">Código incorrecto</div>
+                    <div style="font-size:8px;color:#c8c4be;margin-top:3px;">Ingrese: <span
+                            style="font-family:monospace;letter-spacing:3px;font-size:8px;background:#f0ede8;padding:1px 3px;">A9x2Z</span>
+                    </div>
+                </div>
+                <div class="field full">
+                    <label>Comentario adicional</label>
+                    <textarea tabindex="20" id="comentario" autocomplete="off" placeholder="Texto libre..."
+                        class="no-focus"></textarea>
+                </div>
+            </div>
+
+            <!-- Términos: obligatorio sin indicación -->
+            <div class="row push">
+                <div class="field full bad-practice">
+                    <div class="bad-label">⚠ Campo obligatorio sin asterisco ni marcador: el usuario no sabe que debe
+                        aceptarlo hasta que el envío falla</div>
+                    <div class="checkbox-item" style="font-size:9px;color:#b8b4ae;">
+                        <input type="checkbox" tabindex="21" id="terminos" style="width:10px;height:10px;">
+                        <label for="terminos" style="font-size:9px;color:#b8b4ae;">He leído y acepto los términos y
+                            condiciones de uso y la política de privacidad del servicio</label>
+                    </div>
+                    <div class="error-msg">Debe aceptar los términos</div>
+                </div>
+            </div>
+
+            <!-- Submit: bajo contraste, lado incorrecto -->
+            <div class="submit-area bad-practice">
+                <div class="bad-label" style="bottom:calc(100% + 8px);top:auto">⚠ Botón de envío con bajo contraste
+                    (#ccc9c3 sobre #f0ede8) ubicado a la izquierda — contra-intuitivo y difícil de encontrar</div>
+                <div class="submit-hint">Los campos incompletos o incorrectos serán indicados tras el envío.</div>
+                <button type="button" class="btn-submit" tabindex="22" onclick="submitForm()">Enviar registro</button>
+            </div>
+        </div>
+
+        <!-- Nota educativa -->
+        <div class="edu-note">
+            <div class="icon">🎓</div>
+            <div>
+                <h3>Nota de simulación educativa</h3>
+                <p>
+                    Este formulario fue diseñado <strong>intencionalmente</strong> con malas prácticas de accesibilidad
+                    como herramienta pedagógica.
+                    Los problemas incluyen: orden de tabulación incorrecto, bajo contraste, campos sin etiquetas claras,
+                    botones demasiado juntos, validaciones tardías y restricciones que incrementan la carga cognitiva y
+                    motora.<br> <strong>Activá el toggle superior derecho para identificar cada problema.</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live widgets -->
+    <div class="live-timer">⏱ Tiempo: <span id="timerDisplay">0:00</span></div>
+    <div class="live-errors">✗ Intentos fallidos: <span id="errorCounter">0</span></div>
+
+    <!-- MODAL ÉXITO -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-check">✓</div>
+            <h2>¡Formulario completado!</h2>
+
+            <div class="modal-name-tag" id="modalNameTag">—</div>
+
+            <p class="modal-sub">Completaste la simulación. Estas son tus métricas de sesión:</p>
+
+            <div class="modal-stats-grid">
+                <div class="ms-card">
+                    <div class="msv" id="mTime">—</div>
+                    <div class="msl">Tiempo total</div>
+                </div>
+                <div class="ms-card">
+                    <div class="msv" id="mFails">—</div>
+                    <div class="msl">Intentos fallidos</div>
+                </div>
+                <div class="ms-card">
+                    <div class="msv">12/12</div>
+                    <div class="msl">Campos OK</div>
+                </div>
+            </div>
+
+            <div class="email-status" id="emailStatus">
+                <div class="edot"></div>
+                <span id="emailStatusText">Enviando resumen a tiaguitosolis@gmail.com…</span>
+            </div>
+
+            <button class="btn-reset" onclick="resetForm()">Intentar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        /* ── TIMER ── */
+        let startTime = Date.now();
+        let failCount = 0;
+        let pedagogyOn = false;
+
+        setInterval(() => {
+            const s = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('timerDisplay').textContent =
+                `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+        }, 1000);
+
+        /* ── PEDAGOGY TOGGLE ── */
+        function togglePedagogy() {
+            pedagogyOn = !pedagogyOn;
+            const tog = document.getElementById('pedagogyToggle');
+            tog.classList.toggle('on', pedagogyOn);
+            document.body.classList.toggle('pedagogy-mode', pedagogyOn);
+        }
+
+        /* ── GENDER ── */
+        let selectedGender = '';
+        function selectGender(btn, val) {
+            document.querySelectorAll('.btn-option').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedGender = val;
+        }
+
+        /* ── SUBMIT ── */
+        function submitForm() {
+            document.getElementById('globalError').classList.remove('visible');
+            const v = id => document.getElementById(id).value.trim();
+            const errors = [];
+
+            if (!v('nombre')) errors.push('nombre');
+            if (!v('apellido')) errors.push('apellido');
+
+            const em1 = v('email'), em2 = v('email2');
+            if (!em1 || !em1.includes('@')) errors.push('email');
+            if (em1 !== em2) errors.push('email2');
+
+            const p1 = v('pass'), p2 = v('pass2');
+            if (p1.length < 8) errors.push('pass');
+            if (p1 !== p2) errors.push('pass2');
+
+            if (!v('dia')) errors.push('dia');
+            if (!v('mes')) errors.push('mes');
+            if (!v('anio')) errors.push('anio');
+            if (!selectedGender) errors.push('genero');
+            if (!v('pais')) errors.push('pais');
+            if (!v('cp')) errors.push('cp');
+            if (v('captcha').toUpperCase() !== 'A9X2Z') errors.push('captcha');
+            if (!document.getElementById('terminos').checked) errors.push('terminos');
+
+            if (errors.length > 0) {
+                failCount++;
+                document.getElementById('errorCounter').textContent = failCount;
+                document.getElementById('globalError').classList.add('visible');
+
+                // Reset frustrante de contraseña y captcha
+                if (errors.includes('pass') || errors.includes('pass2')) {
+                    document.getElementById('pass').value = '';
+                    document.getElementById('pass2').value = '';
+                }
+                if (errors.includes('captcha')) {
+                    document.getElementById('captcha').value = '';
+                }
+
+                document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+
+            /* ÉXITO */
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const timeStr = `${Math.floor(elapsed / 60)}:${(elapsed % 60).toString().padStart(2, '0')}`;
+            const nombre = v('nombre'), apellido = v('apellido'), email = v('email');
+
+            document.getElementById('mTime').textContent = timeStr;
+            document.getElementById('mFails').textContent = failCount;
+            document.getElementById('modalNameTag').innerHTML =
+                `<strong>${nombre} ${apellido}</strong> &nbsp;·&nbsp; ${email}`;
+
+            document.getElementById('modalOverlay').classList.add('visible');
+
+            sendResultEmail({ nombre, apellido, email, timeStr, fails: failCount });
+        }
+
+        /* ── EMAIL via Anthropic API + Gmail MCP ── */
+        async function sendResultEmail({ nombre, apellido, email, timeStr, fails }) {
+            const statusEl = document.getElementById('emailStatus');
+            const statusTxt = document.getElementById('emailStatusText');
+
+            const prompt = `Usá Gmail para enviar un email a tiaguitosolis@gmail.com con estos datos exactos:
+
+Asunto: [FormPortal Simulación] Nuevo registro — ${nombre} ${apellido}
+
+Cuerpo (en texto plano):
+Hola Tiago,
+
+Un participante completó el formulario de simulación académica de accesibilidad.
+
+Nombre: ${nombre} ${apellido}
+Email del participante: ${email}
+Tiempo de completado: ${timeStr}
+Intentos fallidos antes de lograrlo: ${fails}
+
+— Sistema FormPortal · Simulación de Accesibilidad`;
+
+            try {
+                const resp = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [{ role: "user", content: prompt }],
+                        mcp_servers: [{ type: "url", url: "https://gmail.mcp.claude.com/mcp", name: "gmail-mcp" }]
+                    })
+                });
+
+                const data = await resp.json();
+                const blocks = data.content || [];
+
+                const hasTool = blocks.some(b => b.type === 'mcp_tool_use' || b.type === 'tool_use');
+                const textAll = blocks.filter(b => b.type === 'text').map(b => b.text).join(' ').toLowerCase();
+                const ok = hasTool || textAll.includes('enviad') || textAll.includes('sent') || textAll.includes('correo') && textAll.includes('exitosamente');
+
+                if (ok) {
+                    statusEl.className = 'email-status sent';
+                    statusTxt.textContent = 'Resumen enviado a tiaguitosolis@gmail.com ✓';
+                } else {
+                    throw new Error('no-send');
+                }
+            } catch {
+                statusEl.className = 'email-status fail';
+                statusTxt.textContent = 'No se pudo enviar el email automáticamente.';
+            }
+        }
+
+        /* ── RESET ── */
+        function resetForm() {
+            document.getElementById('modalOverlay').classList.remove('visible');
+            document.getElementById('formCard').querySelectorAll('input, select, textarea').forEach(el => {
+                el.type === 'checkbox' || el.type === 'radio' ? (el.checked = false) : (el.value = '');
+            });
+            selectedGender = '';
+            document.querySelectorAll('.btn-option').forEach(b => b.classList.remove('active'));
+            document.getElementById('globalError').classList.remove('visible');
+
+            // reset email status
+            const es = document.getElementById('emailStatus');
+            es.className = 'email-status';
+            document.getElementById('emailStatusText').textContent = 'Enviando resumen a tiaguitosolis@gmail.com…';
+            es.querySelector('.edot').style.animation = '';
+
+            failCount = 0;
+            document.getElementById('errorCounter').textContent = '0';
+            startTime = Date.now();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>
